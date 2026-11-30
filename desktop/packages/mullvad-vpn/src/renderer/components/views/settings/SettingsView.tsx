@@ -2,6 +2,7 @@ import { messages } from '../../../../shared/gettext';
 import { usePop } from '../../../history/hooks';
 import { FlexColumn } from '../../../lib/components/flex-column';
 import { View } from '../../../lib/components/view';
+import { useUserInterfaceConnectedToDaemon } from '../../../redux/hooks';
 import { AppNavigationHeader } from '../../';
 import { BackAction } from '../../keyboard-navigation';
 import { SettingsNavigationScrollbars } from '../../Layout';
@@ -26,6 +27,7 @@ export function SettingsView() {
 
   const showSubSettings = useShowSubSettings();
   const showSplitTunneling = useShowSplitTunneling();
+  const connectedToDaemon = useUserInterfaceConnectedToDaemon();
   const showDebug = useShowDebug();
 
   return (
@@ -55,7 +57,13 @@ export function SettingsView() {
                       {showSplitTunneling && <SplitTunnelingListItem position="solo" />}
                     </>
                   ) : (
-                    <UserInterfaceSettingsListItem position="solo" />
+                    <>
+                      <UserInterfaceSettingsListItem position="solo" />
+                      {/* Split tunneling also applies to own configs, so guests get it too. */}
+                      {showSplitTunneling && connectedToDaemon && (
+                        <SplitTunnelingListItem position="solo" />
+                      )}
+                    </>
                   )}
 
                   <FlexColumn>
